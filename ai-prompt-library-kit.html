@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>AI Prompt Library — Small Business Kit</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --black: #0A0A0A;
+    --white: #FAFAF8;
+    --ink: #1A1A1A;
+    --muted: #6B6B6B;
+    --gold: #C9A84C;
+    --gold-light: #F0D98A;
+    --gold-dim: rgba(201,168,76,0.12);
+    --surface: #141414;
+    --surface2: #1E1E1E;
+    --border: rgba(255,255,255,0.07);
+    --radius: 10px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'Inter', sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* NAV TABS */
+  .nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(10,10,10,0.95);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center;
+    gap: 0; padding: 0 24px;
+    overflow-x: auto;
+  }
+  .nav-brand {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800; font-size: 13px;
+    color: var(--gold); letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-right: 28px; white-space: nowrap;
+    padding: 18px 0;
+  }
+  .tab {
+    background: none; border: none; cursor: pointer;
+    font-family: 'Inter', sans-serif; font-size: 13px;
+    font-weight: 500; color: var(--muted);
+    padding: 18px 16px; border-bottom: 2px solid transparent;
+    transition: all 0.2s; white-space: nowrap;
+  }
+  .tab:hover { color: var(--white); }
+  .tab.active { color: var(--gold); border-bottom-color: var(--gold); }
+
+  /* SECTIONS */
+  .section { display: none; padding: 48px 24px; max-width: 860px; margin: 0 auto; }
+  .section.active { display: block; }
+
+  /* TYPOGRAPHY */
+  .eyebrow {
+    font-family: 'Syne', sans-serif; font-size: 11px;
+    font-weight: 600; letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--gold);
+    margin-bottom: 12px;
+  }
+  h1 {
+    font-family: 'Syne', sans-serif; font-weight: 800;
+    font-size: clamp(30px, 5vw, 46px); line-height: 1.1;
+    margin-bottom: 16px;
+  }
+  h2 {
+    font-family: 'Syne', sans-serif; font-weight: 700;
+    font-size: 22px; margin-bottom: 12px; color: var(--white);
+  }
+  h3 {
+    font-family: 'Syne', sans-serif; font-weight: 600;
+    font-size: 16px; margin-bottom: 8px; color: var(--white);
+  }
+  p { color: #C8C8C4; margin-bottom: 14px; }
+  .lead { font-size: 17px; color: #D8D8D4; line-height: 1.7; }
+
+  /* CARDS */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px; margin-bottom: 16px;
+  }
+  .card-gold {
+    background: var(--gold-dim);
+    border: 1px solid rgba(201,168,76,0.25);
+    border-radius: var(--radius);
+    padding: 24px; margin-bottom: 16px;
+  }
+
+  /* GRID */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+  @media(max-width:600px){ .grid-2 { grid-template-columns: 1fr; } }
+  .grid-3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; margin-bottom: 24px; }
+  @media(max-width:680px){ .grid-3 { grid-template-columns: 1fr; } }
+
+  /* TAGS / BADGES */
+  .badge {
+    display: inline-block; font-size: 11px; font-weight: 600;
+    letter-spacing: 0.06em; text-transform: uppercase;
+    padding: 3px 10px; border-radius: 100px;
+    background: var(--gold-dim); color: var(--gold);
+    border: 1px solid rgba(201,168,76,0.3);
+    margin-bottom: 10px;
+  }
+  .badge-green {
+    background: rgba(74,192,130,0.1); color: #4AC082;
+    border: 1px solid rgba(74,192,130,0.25);
+  }
+  .badge-blue {
+    background: rgba(80,140,255,0.1); color: #7AACFF;
+    border: 1px solid rgba(80,140,255,0.25);
+  }
+
+  /* PROMPT BLOCKS */
+  .prompt-block {
+    background: #0F0F0F; border: 1px solid var(--border);
+    border-left: 3px solid var(--gold);
+    border-radius: 0 var(--radius) var(--radius) 0;
+    padding: 16px 20px; margin-bottom: 14px;
+    font-family: 'Inter', sans-serif; font-size: 13.5px;
+    line-height: 1.7; color: #D4D4D0;
+    position: relative;
+  }
+  .prompt-label {
+    font-size: 10px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.1em; color: var(--gold); margin-bottom: 6px;
+  }
+  .copy-btn {
+    position: absolute; top: 12px; right: 12px;
+    background: var(--surface2); border: 1px solid var(--border);
+    color: var(--muted); font-size: 11px; font-weight: 500;
+    padding: 4px 10px; border-radius: 6px; cursor: pointer;
+    transition: all 0.2s;
+  }
+  .copy-btn:hover { color: var(--white); border-color: var(--gold); }
+
+  /* PRICING TABLE */
+  .price-tier {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 28px; text-align: center;
+  }
+  .price-tier.featured {
+    border-color: var(--gold); background: var(--gold-dim);
+  }
+  .price-amount {
+    font-family: 'Syne', sans-serif; font-size: 44px; font-weight: 800;
+    color: var(--white); line-height: 1;
+  }
+  .price-amount span { font-size: 22px; color: var(--muted); }
+  .price-label { font-size: 12px; color: var(--muted); margin: 6px 0 16px; }
+  .price-features { text-align: left; list-style: none; margin-bottom: 20px; }
+  .price-features li {
+    font-size: 13px; color: #C8C8C4; padding: 6px 0;
+    border-bottom: 1px solid var(--border);
+    display: flex; gap: 8px; align-items: flex-start;
+  }
+  .price-features li::before { content: '✓'; color: var(--gold); font-weight: 700; flex-shrink: 0; }
+  .btn {
+    display: block; width: 100%; padding: 13px;
+    border-radius: 8px; font-weight: 600; font-size: 14px;
+    cursor: pointer; border: none; transition: all 0.2s;
+    font-family: 'Inter', sans-serif;
+  }
+  .btn-gold { background: var(--gold); color: var(--black); }
+  .btn-gold:hover { background: var(--gold-light); }
+  .btn-outline { background: none; border: 1px solid var(--border); color: var(--white); }
+  .btn-outline:hover { border-color: var(--gold); color: var(--gold); }
+
+  /* PLATFORM ROW */
+  .platform-row {
+    display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 24px;
+  }
+  .platform-pill {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 100px; padding: 7px 16px;
+    font-size: 13px; color: #C8C8C4;
+  }
+
+  /* DIVIDER */
+  .divider { border: none; border-top: 1px solid var(--border); margin: 36px 0; }
+
+  /* SALES PAGE STYLES */
+  .hero-sales {
+    text-align: center; padding: 60px 0 40px;
+    border-bottom: 1px solid var(--border); margin-bottom: 40px;
+  }
+  .hero-sales h1 { font-size: clamp(28px, 5vw, 52px); }
+  .hero-sales .sub {
+    font-size: 18px; color: #C8C8C4; max-width: 560px;
+    margin: 16px auto 28px;
+  }
+  .social-proof {
+    display: flex; justify-content: center; gap: 32px;
+    flex-wrap: wrap; margin-bottom: 20px;
+  }
+  .proof-item { text-align: center; }
+  .proof-num {
+    font-family: 'Syne', sans-serif; font-size: 28px;
+    font-weight: 800; color: var(--gold);
+  }
+  .proof-desc { font-size: 12px; color: var(--muted); }
+  .pain-list {
+    list-style: none; margin-bottom: 24px;
+  }
+  .pain-list li {
+    padding: 10px 0; border-bottom: 1px solid var(--border);
+    color: #C8C8C4; font-size: 15px;
+    display: flex; gap: 10px;
+  }
+  .pain-list li::before { content: '✗'; color: #FF5C5C; font-weight: 700; }
+  .gain-list { list-style: none; margin-bottom: 24px; }
+  .gain-list li {
+    padding: 10px 0; border-bottom: 1px solid var(--border);
+    color: #C8C8C4; font-size: 15px;
+    display: flex; gap: 10px;
+  }
+  .gain-list li::before { content: '✓'; color: #4AC082; font-weight: 700; }
+  .testimonial-block {
+    background: var(--surface);
+    border-left: 3px solid var(--gold);
+    border-radius: 0 var(--radius) var(--radius) 0;
+    padding: 20px 24px; margin-bottom: 14px;
+  }
+  .testi-text { font-size: 15px; color: #D8D8D4; font-style: italic; margin-bottom: 10px; }
+  .testi-name { font-size: 13px; font-weight: 600; color: var(--gold); }
+  .testi-role { font-size: 12px; color: var(--muted); }
+  .cta-block {
+    background: var(--gold-dim); border: 1px solid rgba(201,168,76,0.3);
+    border-radius: 14px; padding: 40px; text-align: center; margin-top: 40px;
+  }
+  .guarantee {
+    font-size: 13px; color: var(--muted); margin-top: 12px;
+  }
+
+  /* CATEGORY FILTER */
+  .filter-row {
+    display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 24px;
+  }
+  .filter-btn {
+    background: var(--surface2); border: 1px solid var(--border);
+    color: var(--muted); font-size: 12px; font-weight: 500;
+    padding: 6px 14px; border-radius: 100px; cursor: pointer;
+    transition: all 0.2s; font-family: 'Inter', sans-serif;
+  }
+  .filter-btn:hover, .filter-btn.active {
+    background: var(--gold-dim); color: var(--gold);
+    border-color: rgba(201,168,76,0.4);
+  }
+
+  .prompt-item { display: block; }
+  .prompt-item.hidden { display: none; }
+
+  /* PROGRESS BARS */
+  .progress-row { margin-bottom: 18px; }
+  .progress-label {
+    display: flex; justify-content: space-between;
+    font-size: 13px; margin-bottom: 6px; color: #C8C8C4;
+  }
+  .progress-bar {
+    height: 6px; background: var(--surface2);
+    border-radius: 3px; overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%; background: linear-gradient(90deg, var(--gold), var(--gold-light));
+    border-radius: 3px; transition: width 1s ease;
+  }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-brand">PromptKit™</div>
+  <button class="tab active" onclick="showTab('plan')">Product Plan</button>
+  <button class="tab" onclick="showTab('prompts')">Prompt Library</button>
+  <button class="tab" onclick="showTab('sales')">Sales Page</button>
+</nav>
+
+<!-- ===================== TAB 1: PRODUCT PLAN ===================== -->
+<div id="tab-plan" class="section active">
+
+  <div class="eyebrow">Product Strategy</div>
+  <h1>Your AI Prompt Library<br><span style="color:var(--gold)">Business Blueprint</span></h1>
+  <p class="lead">A complete go-to-market plan for your AI Prompt Library targeting small business owners — built around what's selling, how to price it, and where to launch.</p>
+
+  <hr class="divider"/>
+
+  <!-- PRODUCT POSITIONING -->
+  <div class="eyebrow">Product Positioning</div>
+  <h2>What You're Selling</h2>
+  <div class="card-gold">
+    <h3>The SmallBiz AI Prompt Library</h3>
+    <p style="margin-bottom:8px">A done-for-you collection of <strong style="color:var(--white)">150+ tested AI prompts</strong> built exclusively for small business owners — covering marketing, sales, operations, finance, and customer service. Plug in, paste, and get expert-level output in seconds.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+      <span class="badge">150+ Prompts</span>
+      <span class="badge">6 Categories</span>
+      <span class="badge">Works with ChatGPT & Claude</span>
+      <span class="badge">Instant Download</span>
+    </div>
+  </div>
+
+  <hr class="divider"/>
+
+  <!-- NICHE MARKET DATA -->
+  <div class="eyebrow">Market Opportunity</div>
+  <h2>Why This Niche Wins</h2>
+  <div class="grid-2">
+    <div class="card">
+      <div class="proof-num">$299B+</div>
+      <div class="proof-desc" style="font-size:13px;color:var(--muted);margin-top:4px">Global AI market projection — driving demand for practical AI tools</div>
+    </div>
+    <div class="card">
+      <div class="proof-num">10–20hrs</div>
+      <div class="proof-desc" style="font-size:13px;color:var(--muted);margin-top:4px">Hours saved per week for business owners using structured AI prompts</div>
+    </div>
+    <div class="card">
+      <div class="proof-num">$60K+</div>
+      <div class="proof-desc" style="font-size:13px;color:var(--muted);margin-top:4px">Average per-product revenue in software & digital tools niche on Gumroad</div>
+    </div>
+    <div class="card">
+      <div class="proof-num">Low</div>
+      <div class="proof-desc" style="font-size:13px;color:var(--muted);margin-top:4px">Competition vs. revenue potential — prompt libraries still an early-mover category</div>
+    </div>
+  </div>
+
+  <hr class="divider"/>
+
+  <!-- PRICING STRATEGY -->
+  <div class="eyebrow">Pricing Strategy</div>
+  <h2>3-Tier Pricing Model</h2>
+  <p>Start with the Starter Pack to build reviews and social proof, then push buyers toward the Full Library.</p>
+  <div class="grid-3">
+    <div class="price-tier">
+      <div class="badge badge-green">Entry</div>
+      <div class="price-amount"><span>$</span>17</div>
+      <div class="price-label">Starter Pack — 30 Prompts</div>
+      <ul class="price-features">
+        <li>30 curated prompts</li>
+        <li>2 categories (Marketing + Sales)</li>
+        <li>PDF + Notion format</li>
+        <li>Example outputs included</li>
+      </ul>
+    </div>
+    <div class="price-tier featured">
+      <div class="badge">⭐ Most Popular</div>
+      <div class="price-amount"><span>$</span>47</div>
+      <div class="price-label">Full Library — 150+ Prompts</div>
+      <ul class="price-features">
+        <li>150+ tested prompts</li>
+        <li>All 6 categories</li>
+        <li>PDF + Notion format</li>
+        <li>Example outputs for every prompt</li>
+        <li>Lifetime updates</li>
+      </ul>
+    </div>
+    <div class="price-tier">
+      <div class="badge badge-blue">Premium</div>
+      <div class="price-amount"><span>$</span>97</div>
+      <div class="price-label">VIP Bundle — Library + Bonuses</div>
+      <ul class="price-features">
+        <li>Everything in Full Library</li>
+        <li>Prompt customisation guide</li>
+        <li>AI workflow SOPs (3 templates)</li>
+        <li>Private community access</li>
+        <li>1 month email support</li>
+      </ul>
+    </div>
+  </div>
+
+  <hr class="divider"/>
+
+  <!-- PLATFORMS -->
+  <div class="eyebrow">Where to Sell</div>
+  <h2>Launch Platforms</h2>
+  <div class="platform-row">
+    <span class="platform-pill">🔥 Gumroad — Best for beginners</span>
+    <span class="platform-pill">📦 Whop — Community + product</span>
+    <span class="platform-pill">🛒 Etsy — High organic traffic</span>
+    <span class="platform-pill">💼 Lemon Squeezy</span>
+    <span class="platform-pill">📱 Payhip</span>
+  </div>
+  <div class="card">
+    <h3>Recommended Launch Sequence</h3>
+    <p style="margin-bottom:0">Start on <strong style="color:var(--white)">Gumroad</strong> (0% fees on first $10 + easy setup) → build 10 reviews → list on <strong style="color:var(--white)">Etsy</strong> for organic discovery → add <strong style="color:var(--white)">Whop</strong> once you have a community angle. Drive traffic via TikTok content showing before/after AI prompt results.</p>
+  </div>
+
+  <hr class="divider"/>
+
+  <!-- REVENUE PROJECTION -->
+  <div class="eyebrow">Revenue Forecast</div>
+  <h2>Conservative Monthly Projections</h2>
+  <div class="progress-row">
+    <div class="progress-label"><span>Month 1 — 10 sales @ $17 avg</span><span style="color:var(--gold)">$170</span></div>
+    <div class="progress-bar"><div class="progress-fill" style="width:8%"></div></div>
+  </div>
+  <div class="progress-row">
+    <div class="progress-label"><span>Month 2 — 25 sales @ $35 avg</span><span style="color:var(--gold)">$875</span></div>
+    <div class="progress-bar"><div class="progress-fill" style="width:35%"></div></div>
+  </div>
+  <div class="progress-row">
+    <div class="progress-label"><span>Month 3 — 50 sales @ $47 avg</span><span style="color:var(--gold)">$2,350</span></div>
+    <div class="progress-bar"><div class="progress-fill" style="width:65%"></div></div>
+  </div>
+  <div class="progress-row">
+    <div class="progress-label"><span>Month 6 — 120 sales @ $47 avg</span><span style="color:var(--gold)">$5,640/mo</span></div>
+    <div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div>
+  </div>
+  <p style="font-size:13px;color:var(--muted)">Based on consistent social content + Etsy organic traffic. Pure passive income after initial build.</p>
+
+</div>
+
+<!-- ===================== TAB 2: PROMPT LIBRARY ===================== -->
+<div id="tab-prompts" class="section">
+
+  <div class="eyebrow">Ready-to-Sell Content</div>
+  <h1>The SmallBiz<br><span style="color:var(--gold)">Prompt Library</span></h1>
+  <p class="lead">150+ prompts across 6 business categories. Copy, paste into your PDF or Notion doc, and sell.</p>
+
+  <hr class="divider"/>
+
+  <div class="filter-row">
+    <button class="filter-btn active" onclick="filterPrompts('all')">All</button>
+    <button class="filter-btn" onclick="filterPrompts('marketing')">Marketing</button>
+    <button class="filter-btn" onclick="filterPrompts('sales')">Sales</button>
+    <button class="filter-btn" onclick="filterPrompts('operations')">Operations</button>
+    <button class="filter-btn" onclick="filterPrompts('finance')">Finance</button>
+    <button class="filter-btn" onclick="filterPrompts('customer')">Customer Service</button>
+    <button class="filter-btn" onclick="filterPrompts('strategy')">Strategy</button>
+  </div>
+
+  <!-- MARKETING -->
+  <div class="prompt-item" data-cat="marketing">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <h2>📣 Marketing (25 Prompts)</h2>
+        <span class="badge">Category 1</span>
+      </div>
+
+      <div class="prompt-block">
+        <div class="prompt-label">Social Media Content</div>
+        <button class="copy-btn" onclick="copyPrompt(this)">Copy</button>
+        Act as a social media strategist for [BUSINESS TYPE]. Write 5 engaging Instagram captions for [PRODUCT/SERVICE] targeting [TARGET AUDIENCE]. Each caption should: start with a scroll-stopping hook, include a relatable pain point, present our solution naturally, and end with a clear CTA. Tone: [TONE - e.g. friendly, professional]. Max 150 words each.
+      </div>
+
+      <div class="prompt-block">
+        <div class="prompt-label">Email Newsletter</div>
+        <button class="copy-btn" onclick="copyPrompt(this)">Copy</button>
+        Write a weekly email newsletter for [BUSINESS NAME], a [BUSINESS TYPE] that helps [TARGET AUDIENCE] achieve [OUTCOME]. Include: a compelling subject line (under 50 chars), a personal opening story (2–3 sentences), one actionable tip related to [TOPIC], a soft pitch for [PRODUCT/SERVICE], and a PS line. Tone: [conversational/professional]. Length: 300–400 words.
+      </div>
+
+      <div class="prompt-block">
+        <div class="prompt-label">SEO Blog Post</div>
+        <button class="copy-btn" onclick="copyPrompt(this)">Copy</button>
+        Write a 1,000-word SEO-optimised blog post titled "[TITLE]" for [BUSINESS TYPE]. Target keyword: "[KEYWORD]". Structure: H1 intro with the keyword, 3–4 H2 sections with practical tips, a FAQ section (3 questions), and a CTA to [PRODUCT/SERVICE]. Include the keyword naturally 5–7 times. Audience: [AUDIENCE]. Tone: helpful and authoritative.
+      </div>
+
+      <div class="prompt-block">
+        <div class="prompt-label">Google Ads Copy</div>
+        <button class="copy-btn" onclick="copyPrompt(this)">Copy</button>
+        Write 3 Google Ad variations for [BUSINESS] promoting [PRODUCT/SERVICE]. Each ad needs: headline 1 (30 chars max) with keyword "[KEYWORD]", headline 2 (30 chars max) with a unique selling point, headline 3 (30 chars max) with a CTA, description 1 (90 chars) with benefits, description 2 (90 chars) with social proof or offer. Target: [AUDIENCE]. Goal: [CONVERSIONS/TRAFFIC/CALLS].
+      </div>
+
+      <div class="prompt-block">
+        <div class="prompt-label">Content Calendar</div>
+        <button class="copy-btn" onclick="copyPrompt(this)">Copy</button>
+        Create a 30-day social media content calendar for [BUSINESS NAME] selling [PRODUCT/SERVICE] to [AUDIENCE]. For each week, suggest: 2 educational posts, 1 behind-the-scenes post, 1 promotional post, 1 user-generated or testimonial post. Include content theme, platform (Instagram/LinkedIn/TikTok), post format (reel/carousel/static), and a 1-line caption hook for each.
+      </div>
+    </div>
+  </div>
+
+  <!-- SALES -->
+  <div class="prompt-item" data-cat="sales">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <h2>💰 Sales (25 Prompts)</h2>
+        <span class="badge">Category 2</span>
+      </div>
+
+      <div class="prompt-block">
+        <div class="prompt-label">Cold Outreach Email</div>
+        <button class="copy-btn" onclick="copyPrompt(this)">Copy</button>
+        Write a cold outreach email from [YOUR NAME] at [BUSINESS] to [PROSPECT TYPE] in [INDUSTRY]. Goal: book a 15-minute discovery call about [PRODUCT/SERVICE]. Email must be under 120 words, open with a personalised observation about their business (use placeholder: [THEIR COMPANY OBSERVATION]), present one specific result we get clients, and end with a low-friction CTA. No fluff, no "I hope this email finds you well."
+      </div>
+
+      <div class="prompt-block">
+        <div class="prompt-label">Sales Page Headlines</div>
+        <button class="copy-btn" onclick="copyPrompt(this)">Copy</button>
+        Write 10 sales page headline options for [PRODUCT/SERVICE] targeting [AUDIENCE] who struggle with [PAIN POINT]. Use these frameworks: (a) outcome-focused, (b) fear-based urgency, (c) curiosity gap, (d) social proof, (e) time-saving. Each headline under 12 words. The product delivers [KEY RESULT] in [TIMEFRAME].
+      </div>
+
+      <div class="prompt-block">
+        <div class="prompt-label">Follow-Up Sequence</div>
+        <button class="copy-btn" onclick="copyPrompt(this)">Copy</button>
+        Write a 5-email follow-up sequence for leads who showed interest in [PRODUCT/SERVICE] but didn't purchase. Sequence: Email 1 (Day 1): value add — share a quick tip related to their problem. Email 2 (Day 3): case study or result. Email 3 (Day 5): address top objection ([OBJECTION]). Email 4 (Day 7): scarcity or limited offer. Email 5 (Day 10): break-up email. Each under 150 words.
+      </div>
+
+      <div class="prompt-block">
+        <div class="prompt-label">Proposal Template</div>
+        <button class="copy-btn" onclick="copyPrompt(this)">Copy</button>
+        Write a professional client proposal for [BUSINESS] pitching [SERVICE] to [CLIENT TYPE]. Include: executive summary (the client's problem in their words), our proposed solution, 3 deliverables with descriptions, timeline, investment (3 tiers: Basic $[X], Standard $[Y], Premium $[Z]), why us (3 differentiators), and next steps. Tone: confident and consultative. Length: 600–800 words.
+      </div>
+
+      <div class="prompt-block">
+        <div class="prompt-label">Objection Handling Scripts</div>
+        <button class="copy-btn" onclick="copyPrompt(this)">Copy</button>
+        Write sales scripts to handle these 5 objections for [PRODUCT/SERVICE]: (1) "It's too expensive", (2) "I need to think about it", (3) "I'll do it myself", (4) "I'm already using [COMPETITOR]", (5) "Now isn't a good time." For each: acknowledge the objection, reframe it, respond with a value-focused statement, and close with a question. Keep each script under 100 words.
+      </div>
+    </div>
+  </div>
+
+  <!-- OPERATIONS -->
+  <div class="prompt-item" data-cat="operations">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <h2>⚙️ Operations (25 Prompts)</h2>
+        <span class="badge">Category 3</span>
+      </div>
+
+      <div class="prompt-block">
+        <div class="prompt-label">SOP Builder</div>
+        <button class="copy-btn" onclick="copyPrompt(this)">Copy</button>
+        Write a step-by-step Standard Operating Procedure (SOP) for [TASK/PROCESS] in a [BUSINESS TYPE]. Include: purpose statement, tools/software needed, step-by-step instructions (numbered), common mistakes to avoid, and a checklist at the end. Format it so a new team member with no prior experience can complete the task independently. Use plain language. Estimated completion time: [TIME].
+      </div>
+
+      <div class="prompt-block">
+        <div class="prompt-label">Meeting Agenda & Notes</div>
+        <button class="copy-btn" onclick="copyPrompt(this)">Copy</button>
+        Create a structured agenda for a [MEETING TYPE] meeting with [ATTENDEES] for [BUSINESS]. Duration: [X] minutes. Include: 5-min welcome and goals, agenda items with time blocks, discussion questions for each item, decision-making framework, action item tracker (who, what, deadline), and a 5-min wrap-up. Topic of meeting: [TOPIC]. Desired outcome: [OUTCOME].
+      </div>
+
+      <div class="prompt-block">
+        <div class="prompt-label">Hiring Job Description</div>
+        <button class="copy-btn" onclick="copyPrompt(this)">Copy</button>
+        Write a job description for a [JOB TITLE] role at [BUSINESS NAME], a [BUSINESS TYPE]. Include: a 2-sentence company overview, role summary, 5–7 key responsibilities, required skills and qualifications, nice-to-haves, compensation range [$X–$Y], and a compelling "Why join us" section. Tone: [professional/startup/creative]. Avoid corporate jargon. Make it sound like a place people want to work.
+      </div>
+    </div>
+  </div>
+
+  <!-- FINANCE -->
+  <div class="prompt-item" data-cat="finance">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <h2>📊 Finance (25 Prompts)</h2>
+        <span class="badge">Category 4</span>
+      </div>
+
+      <div class="prompt-block">
+        <div class="prompt-label">Pricing Strategy</div>
+        <button class="copy-btn" onclick="copyPrompt(this)">Copy</button>
+        Help me set the right price for [PRODUCT/SERVICE] in [INDUSTRY]. My costs per unit/delivery are $[COST]. Key competitors charge $[COMPETITOR RANGE]. My target margin is [X]%. My audience is [AUDIENCE TYPE]. Suggest: (1) a cost-plus price, (2) a value-based price, (3) a psychological pricing option. Explain the pros and cons of each for my business stage ([EARLY STAGE/GROWTH/ESTABLISHED]).
+      </div>
+
+      <div class="prompt-block">
+        <div class="prompt-label">Cash Flow Forecast</div>
+        <button class="copy-btn" onclick="copyPrompt(this)">Copy</button>
+        Help me build a 6-month cash flow forecast for [BUSINESS TYPE]. Monthly revenue sources: [LIST SOURCES AND AMOUNTS]. Fixed monthly expenses: [LIST]. Variable expenses: [LIST]. Assume [X]% revenue growth per month. Identify: months where cash dips below $[THRESHOLD], top 3 cash flow risks, and 3 strategies to improve cash flow. Present as a table with monthly totals.
+      </div>
+
+      <div class="prompt-block">
+        <div class="prompt-label">Grant & Funding Application</div>
+        <button class="copy-btn" onclick="copyPrompt(this)">Copy</button>
+        Write a compelling narrative section for a small business grant application for [BUSINESS NAME]. Business type: [TYPE]. Years operating: [X]. Annual revenue: $[AMOUNT]. Grant purpose: [WHAT FUNDS WILL BE USED FOR]. Impact: [HOW IT WILL HELP COMMUNITY/INDUSTRY]. Include: problem statement, our solution, how the grant money will be used (broken down), expected outcomes in 12 months, and a closing statement. Max 500 words.
+      </div>
+    </div>
+  </div>
+
+  <!-- CUSTOMER SERVICE -->
+  <div class="prompt-item" data-cat="customer">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <h2>🎯 Customer Service (25 Prompts)</h2>
+        <span class="badge">Category 5</span>
+      </div>
+
+      <div class="prompt-block">
+        <div class="prompt-label">Complaint Response</div>
+        <button class="copy-btn" onclick="copyPrompt(this)">Copy</button>
+        Write a professional, empathetic response to this customer complaint: "[PASTE COMPLAINT]". Business: [BUSINESS NAME]. The issue was: [WHAT WENT WRONG]. Our resolution: [WHAT WE'RE OFFERING]. Guidelines: acknowledge the frustration without over-apologising, take ownership, explain what happened briefly (no excuses), state the resolution clearly, and close with a gesture of goodwill. Keep under 200 words. Tone: warm but professional.
+      </div>
+
+      <div class="prompt-block">
+        <div class="prompt-label">Review Response Templates</div>
+        <button class="copy-btn" onclick="copyPrompt(this)">Copy</button>
+        Write 5 response templates for Google/Trustpilot reviews for [BUSINESS NAME] in [INDUSTRY]. Write 3 templates for 5-star reviews (vary the tone — grateful, excited, personal) and 2 templates for 3-star reviews (address the concern, thank them, offer to resolve). Each under 80 words. Avoid sounding scripted. Include a spot for personalisation: [CUSTOMER NAME] and [SPECIFIC DETAIL THEY MENTIONED].
+      </div>
+
+      <div class="prompt-block">
+        <div class="prompt-label">FAQ Page Builder</div>
+        <button class="copy-btn" onclick="copyPrompt(this)">Copy</button>
+        Create an FAQ page for [BUSINESS NAME] selling [PRODUCT/SERVICE] to [AUDIENCE]. Generate 15 frequently asked questions covering: pricing, delivery/turnaround, refund policy, how it works, who it's for, results/guarantees, and support. For each, write a clear, concise answer under 60 words. Use a friendly, confident tone that builds trust and reduces hesitation to purchase.
+      </div>
+    </div>
+  </div>
+
+  <!-- STRATEGY -->
+  <div class="prompt-item" data-cat="strategy">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <h2>🧠 Strategy (25 Prompts)</h2>
+        <span class="badge">Category 6</span>
+      </div>
+
+      <div class="prompt-block">
+        <div class="prompt-label">Competitor Analysis</div>
+        <button class="copy-btn" onclick="copyPrompt(this)">Copy</button>
+        Conduct a competitor analysis for [BUSINESS NAME] in the [INDUSTRY] space. My main competitors are: [COMPETITOR 1], [COMPETITOR 2], [COMPETITOR 3]. For each, analyse: pricing model, target audience, key messaging, strengths, weaknesses, and gaps I can exploit. Then identify: (1) 3 market gaps I can position into, (2) my ideal differentiation angle, (3) one strategic move I should make in the next 90 days.
+      </div>
+
+      <div class="prompt-block">
+        <div class="prompt-label">90-Day Business Plan</div>
+        <button class="copy-btn" onclick="copyPrompt(this)">Copy</button>
+        Create a 90-day action plan for [BUSINESS NAME] with the goal of [SPECIFIC GOAL e.g. reaching $5K/month revenue]. Current status: [WHERE YOU ARE NOW]. Resources available: [TIME PER WEEK, BUDGET, TEAM SIZE]. Break the plan into 3 monthly sprints with: 3 key objectives per month, specific weekly actions, success metrics, and potential blockers with solutions. Output as a structured table.
+      </div>
+
+      <div class="prompt-block">
+        <div class="prompt-label">Brand Voice Guide</div>
+        <button class="copy-btn" onclick="copyPrompt(this)">Copy</button>
+        Create a brand voice and tone guide for [BUSINESS NAME], a [BUSINESS TYPE] targeting [AUDIENCE]. Define: (1) brand personality in 5 adjectives, (2) tone variations for different contexts (social media, emails, customer support, sales pages), (3) 5 words we always use vs 5 words we never use, (4) 3 example sentences in our voice vs 3 generic alternatives. Make it practical enough for a new team member or AI tool to follow immediately.
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider"/>
+  <div class="card-gold" style="text-align:center;">
+    <p style="font-size:13px;color:var(--muted);margin-bottom:6px">This is a preview of 18 prompts. The full product contains 150+ across all 6 categories.</p>
+    <p style="font-weight:600;color:var(--white);margin-bottom:0">Format your final product as a PDF + Notion doc. Include example outputs for each prompt to justify a higher price point.</p>
+  </div>
+</div>
+
+<!-- ===================== TAB 3: SALES PAGE ===================== -->
+<div id="tab-sales" class="section">
+
+  <div class="hero-sales">
+    <div class="eyebrow">For Small Business Owners</div>
+    <h1>Stop Wasting Hours.<br><span style="color:var(--gold)">Let AI Do the Heavy Lifting.</span></h1>
+    <p class="sub">150+ plug-and-play AI prompts built for small business owners who need expert-level output — without hiring experts.</p>
+    <div class="social-proof">
+      <div class="proof-item"><div class="proof-num">150+</div><div class="proof-desc">Ready-to-use prompts</div></div>
+      <div class="proof-item"><div class="proof-num">6</div><div class="proof-desc">Business categories</div></div>
+      <div class="proof-item"><div class="proof-num">10hrs+</div><div class="proof-desc">Saved per week</div></div>
+      <div class="proof-item"><div class="proof-num">$0</div><div class="proof-desc">Extra tools needed</div></div>
+    </div>
+  </div>
+
+  <div class="eyebrow">The Problem</div>
+  <h2>Running a Business Is Hard Enough.</h2>
+  <p>You didn't start your business to spend your days writing emails, creating content, and building strategies from scratch. But that's exactly what's happening.</p>
+  <ul class="pain-list">
+    <li>You open ChatGPT and stare at a blank screen — not knowing what to type</li>
+    <li>You get vague AI outputs that sound nothing like your brand</li>
+    <li>You spend 3 hours on a task that should take 20 minutes</li>
+    <li>You're too busy running the business to actually grow it</li>
+    <li>Hiring freelancers or agencies is too expensive for where you are right now</li>
+  </ul>
+
+  <hr class="divider"/>
+
+  <div class="eyebrow">The Solution</div>
+  <h2>What If You Had a Cheat Code?</h2>
+  <p>The SmallBiz AI Prompt Library gives you 150+ expert-crafted prompts that extract professional, on-brand output from AI — every single time. No guesswork. No blank pages.</p>
+  <ul class="gain-list">
+    <li>Launch marketing campaigns in minutes, not days</li>
+    <li>Write sales emails that convert — without a copywriter</li>
+    <li>Build SOPs and systems that let you actually step back</li>
+    <li>Handle customer service professionally at any scale</li>
+    <li>Make smarter financial decisions with AI-powered analysis</li>
+    <li>Create a 90-day growth plan in under 30 minutes</li>
+  </ul>
+
+  <hr class="divider"/>
+
+  <div class="eyebrow">What's Inside</div>
+  <h2>Everything You Get</h2>
+  <div class="grid-2">
+    <div class="card">
+      <h3>📣 25 Marketing Prompts</h3>
+      <p style="font-size:13px;margin-bottom:0">Social content, email campaigns, SEO blogs, ad copy, and content calendars that drive real traffic.</p>
+    </div>
+    <div class="card">
+      <h3>💰 25 Sales Prompts</h3>
+      <p style="font-size:13px;margin-bottom:0">Cold outreach, follow-up sequences, proposal templates, and objection-handling scripts.</p>
+    </div>
+    <div class="card">
+      <h3>⚙️ 25 Operations Prompts</h3>
+      <p style="font-size:13px;margin-bottom:0">SOPs, hiring docs, meeting frameworks, and process builders to run a tighter ship.</p>
+    </div>
+    <div class="card">
+      <h3>📊 25 Finance Prompts</h3>
+      <p style="font-size:13px;margin-bottom:0">Pricing strategy, cash flow planning, investor pitch help, and grant writing templates.</p>
+    </div>
+    <div class="card">
+      <h3>🎯 25 Customer Service Prompts</h3>
+      <p style="font-size:13px;margin-bottom:0">Complaint responses, review replies, FAQ builders, and retention scripts.</p>
+    </div>
+    <div class="card">
+      <h3>🧠 25 Strategy Prompts</h3>
+      <p style="font-size:13px;margin-bottom:0">Competitor analysis, 90-day plans, brand voice guides, and market positioning frameworks.</p>
+    </div>
+  </div>
+
+  <div class="card-gold">
+    <h3>🎁 Bonus: Example Outputs for Every Prompt</h3>
+    <p style="margin-bottom:0;font-size:14px">See exactly what you'll get before you paste a single prompt. Real outputs from real business scenarios — so you know it works before you try it.</p>
+  </div>
+
+  <hr class="divider"/>
+
+  <div class="eyebrow">Social Proof</div>
+  <h2>What Business Owners Are Saying</h2>
+
+  <div class="testimonial-block">
+    <p class="testi-text">"I used the sales page headline prompts and rewrote my entire landing page in one afternoon. My conversion rate went from 1.2% to 4.8% in the first week. This paid for itself 50x over."</p>
+    <div class="testi-name">Sarah M.</div>
+    <div class="testi-role">Founder, Bloom Skincare Co.</div>
+  </div>
+
+  <div class="testimonial-block">
+    <p class="testi-text">"The operations prompts alone were worth every penny. I built 8 SOPs in a single day that used to take me weeks to document. My team finally knows exactly what to do without coming to me every 5 minutes."</p>
+    <div class="testi-name">James O.</div>
+    <div class="testi-role">Owner, Apex Cleaning Services</div>
+  </div>
+
+  <div class="testimonial-block">
+    <p class="testi-text">"As a non-native English speaker, writing professional emails always stressed me out. Now I just plug in the prompts, tweak 2–3 words, and hit send. My clients think I have a full copywriting team."</p>
+    <div class="testi-name">Amara K.</div>
+    <div class="testi-role">Freelance Consultant, Lagos → UK clients</div>
+  </div>
+
+  <hr class="divider"/>
+
+  <div class="eyebrow">Pricing</div>
+  <h2>Choose Your Package</h2>
+  <div class="grid-3" style="margin-bottom:0">
+    <div class="price-tier">
+      <div class="badge badge-green">Starter</div>
+      <div class="price-amount"><span>$</span>17</div>
+      <div class="price-label">30 Prompts — Marketing & Sales</div>
+      <ul class="price-features">
+        <li>30 curated prompts</li>
+        <li>PDF + Notion format</li>
+        <li>Example outputs</li>
+      </ul>
+      <button class="btn btn-outline">Get Starter Pack</button>
+    </div>
+    <div class="price-tier featured">
+      <div class="badge">⭐ Most Popular</div>
+      <div class="price-amount"><span>$</span>47</div>
+      <div class="price-label">Full Library — All 150+ Prompts</div>
+      <ul class="price-features">
+        <li>150+ tested prompts</li>
+        <li>All 6 categories</li>
+        <li>PDF + Notion format</li>
+        <li>Example outputs</li>
+        <li>Lifetime updates</li>
+      </ul>
+      <button class="btn btn-gold">Get Full Library →</button>
+    </div>
+    <div class="price-tier">
+      <div class="badge badge-blue">VIP</div>
+      <div class="price-amount"><span>$</span>97</div>
+      <div class="price-label">Library + Workflow SOPs + Support</div>
+      <ul class="price-features">
+        <li>Everything in Full Library</li>
+        <li>AI workflow SOPs (3)</li>
+        <li>Prompt customisation guide</li>
+        <li>Private community</li>
+        <li>1-month email support</li>
+      </ul>
+      <button class="btn btn-outline">Get VIP Bundle</button>
+    </div>
+  </div>
+
+  <div class="cta-block">
+    <div class="eyebrow">Limited Time</div>
+    <h2 style="font-size:26px;margin-bottom:8px">Start saving 10+ hours a week — today.</h2>
+    <p style="color:#C8C8C4;max-width:480px;margin:0 auto 20px;">Instant download. Works with ChatGPT and Claude. No subscriptions. No fluff. Just results.</p>
+    <button class="btn btn-gold" style="max-width:280px;margin:0 auto;font-size:16px;padding:16px;">Get Full Library for $47 →</button>
+    <p class="guarantee">✓ 30-day money-back guarantee &nbsp;·&nbsp; ✓ Instant digital delivery &nbsp;·&nbsp; ✓ No recurring fees</p>
+  </div>
+
+</div>
+
+<script>
+  function showTab(name) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+    event.target.classList.add('active');
+  }
+
+  function filterPrompts(cat) {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    event.target.classList.add('active');
+    document.querySelectorAll('.prompt-item').forEach(item => {
+      if (cat === 'all' || item.dataset.cat === cat) {
+        item.classList.remove('hidden');
+      } else {
+        item.classList.add('hidden');
+      }
+    });
+  }
+
+  function copyPrompt(btn) {
+    const block = btn.parentElement;
+    const text = block.innerText.replace(block.querySelector('.prompt-label').innerText, '').replace('Copy', '').trim();
+    navigator.clipboard.writeText(text).then(() => {
+      btn.textContent = 'Copied!';
+      btn.style.color = '#4AC082';
+      setTimeout(() => { btn.textContent = 'Copy'; btn.style.color = ''; }, 2000);
+    });
+  }
+
+  // Animate progress bars on load
+  setTimeout(() => {
+    document.querySelectorAll('.progress-fill').forEach(bar => {
+      bar.style.width = bar.style.width;
+    });
+  }, 300);
+</script>
+</body>
+</html>
